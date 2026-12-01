@@ -75,50 +75,83 @@ class WordAligner(BaseAligner):
         self.num_iters = num_iters
 
 
-    def _e_step(self, parallel_corpus: List[TokenizedSentencePair]) -> List[np.array]:
+
+    def _e_step(self, 
+                parallel_corpus: List[TokenizedSentencePair]
+               ) -> List[np.ndarray]:
         posteriors = []
-
-        for i in range(len(parallel_corpus)):
-
+    
+        for pair in parallel_corpus:
             translate = self.translation_probs[np.ix_(
-                parallel_corpus[i].source_tokens, 
-                parallel_corpus[i].target_tokens)]
-
-            posteriors.append(translate / np.sum(translate, axis=0))
-
+                pair.source_tokens, pair.target_tokens
+            )]
+    
+            totals = translate.sum(axis=0, keepdims=True)
+    
+            if np.any(totals == 0):
+                raise ValueError("A target token has no possible alignment.")
+    
+            posteriors.append(translate / totals)
+    
         return posteriors
 
 
-    def _m_step(self, parallel_corpus: List[TokenizedSentencePair], posteriors: List[np.array]):
-        self.translation_probs *= 0
 
-        for i in range(len(parallel_corpus)):
-
-            np.add.at(self.translation_probs, np.ix_(
-                parallel_corpus[i].source_tokens, 
-                parallel_corpus[i].target_tokens), posteriors[i])
-
-
-        self.translation_probs /= np.sum(self.translation_probs, axis=1).reshape(self.num_source_words, 1)
-
-
+    def _m_step(self,
+                parallel_corpus: List[TokenizedSentencePair],
+                posteriors: List[np.ndarray],
+               ) -> float:
+            
+        self.translation_probs.fill(0)
+    
+        for pair, posterior in zip(parallel_corpus, posteriors):
+            np.add.at(
+                self.translation_probs,
+                np.ix_(pair.source_tokens, pair.target_tokens),
+                posterior,
+            )
+    
+        totals = self.translation_probs.sum(axis=1, keepdims=True)
+    
+        np.divide(
+            self.translation_probs,
+            totals,
+            out=self.translation_probs,
+            where=totals > 0,
+        )
+    
+        self.translation_probs[totals[:, 0] == 0] = (
+            1 / self.num_target_words
+        )
+    
         return self._compute_elbo(parallel_corpus, posteriors)
 
 
-    def _compute_elbo(self, parallel_corpus: List[TokenizedSentencePair], posteriors: List[np.array]) -> float:
-        elbo = 0
-    
-        for i in range(len(parallel_corpus)):
-            len_s = len(parallel_corpus[i].source_tokens)
-            len_t = len(parallel_corpus[i].target_tokens)
+def _compute_elbo(self,
+                  parallel_corpus: List[TokenizedSentencePair],
+                  posteriors: List[np.ndarray]
+                 ) -> float:
 
-            elbo += np.sum(posteriors[i] * np.log(self.translation_probs[np.ix_(
-                parallel_corpus[i].source_tokens, 
-                parallel_corpus[i].target_tokens)]) 
-                    - posteriors[i] * np.log(len_s) 
-                    - posteriors[i] * np.log(posteriors[i]))
-            
-        return elbo
+    elbo = 0.0
+
+    for pair, posterior in zip(parallel_corpus, posteriors):
+        translate = self.translation_probs[
+            np.ix_(pair.source_tokens, pair.target_tokens)
+        ]
+
+        positive = posterior > 0
+        q = posterior[positive]
+        theta = translate[positive]
+
+        elbo += np.sum(
+            q * (
+                np.log(theta)
+                - np.log(q)
+                - np.log(len(pair.source_tokens))
+            )
+        )
+
+    return float(elbo)
 
 
     def fit(self, parallel_corpus):
@@ -134,7 +167,7 @@ class WordAligner(BaseAligner):
             history.append(elbo)
 
             if len(history) > 1 and history[-1] < history[-2] - eps:
-                break
+                print("Warning: ELBO decreased.")
 
         return history
 
