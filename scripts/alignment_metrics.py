@@ -1,6 +1,6 @@
 from typing import List, Tuple
 
-from preprocessing import LabeledAlignment
+from scripts.process_xml import LabeledAlignment
 
 
 def compute_precision(reference: List[LabeledAlignment], predicted: List[List[Tuple[int, int]]]) -> Tuple[int, int]:
