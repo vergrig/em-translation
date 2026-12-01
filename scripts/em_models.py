@@ -2,7 +2,6 @@ from abc import ABC, abstractmethod
 from itertools import product
 from typing import List, Tuple
 from time import time
-import sys 
 
 
 import numpy as np
