@@ -45,8 +45,9 @@ class DiceAligner(BaseAligner):
         self.threshold = threshold
 
     def fit(self, parallel_corpus):
+        self.cooc.fill(0)
         for sentence in parallel_corpus:
-            # use np.unique, because for a pair of words we add 1 only once for each sentence
+            # using np.unique, because we add 1 only once for a pair of words for each sentence
             for source_token in np.unique(sentence.source_tokens):
                 for target_token in np.unique(sentence.target_tokens):
                     self.cooc[source_token, target_token] += 1
