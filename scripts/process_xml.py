@@ -137,11 +137,17 @@ def tokenize_sents(sentence_pairs: List[SentencePair], source_dict, target_dict)
         s_source = s_pair.source
         s_target = s_pair.target
 
-        token_source = np.array(list(map(source_dict.get, s_source)))
-        token_target = np.array(list(map(target_dict.get, s_target)))
-
-        token_source = token_source[token_source != np.array(None)]
-        token_target = token_target[token_target != np.array(None)]
+        token_source = np.array([
+            source_dict[word]
+            for word in s_pair.source
+            if word in source_dict
+        ], dtype=np.int32)
+        
+        token_target = np.array([
+            target_dict[word]
+            for word in s_pair.target
+            if word in target_dict
+        ], dtype=np.int32)
 
         if len(token_source) == 0 or len(token_target) == 0:
             continue
