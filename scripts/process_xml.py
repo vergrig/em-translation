@@ -43,8 +43,8 @@ def extract_sentences(filename: str) -> Tuple[List[SentencePair], List[LabeledAl
         sentence_pairs: list of `SentencePair`s for each sentence in the file
         alignments: list of `LabeledAlignment`s corresponding to these sentences
     """
-    file = open(filename, 'r', encoding='utf-8')
-    file = file.read().replace('&','&amp;')
+    with open(filename, 'r', encoding='utf-8') as f:
+        file = f.read().replace('&', '&amp;')
 
     root = ET.fromstring(file)
 
