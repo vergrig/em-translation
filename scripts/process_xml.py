@@ -134,8 +134,6 @@ def tokenize_sents(sentence_pairs: List[SentencePair], source_dict, target_dict)
     tokenized_sentence_pairs = []
 
     for s_pair in sentence_pairs:
-        s_source = s_pair.source
-        s_target = s_pair.target
 
         token_source = np.array([
             source_dict[word]
