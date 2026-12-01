@@ -49,7 +49,6 @@ def compute_recall(reference: List[LabeledAlignment], predicted: List[List[Tuple
     for i in range(len(reference)):
         pred = predicted[i]
         sure = reference[i].sure
-        psb = reference[i].possible + sure
 
         S += len(sure)
 
