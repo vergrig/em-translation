@@ -7,7 +7,7 @@ import sys
 
 import numpy as np
 
-from preprocessing import TokenizedSentencePair
+from scripts.process_xml import TokenizedSentencePair
 
 
 class BaseAligner(ABC):
