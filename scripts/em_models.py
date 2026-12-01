@@ -51,9 +51,19 @@ class DiceAligner(BaseAligner):
             for source_token in np.unique(sentence.source_tokens):
                 for target_token in np.unique(sentence.target_tokens):
                     self.cooc[source_token, target_token] += 1
-        self.dice_scores = (2 * self.cooc.astype(np.float32) /
-                            (self.cooc.sum(0, keepdims=True) + self.cooc.sum(1, keepdims=True)))
-
+    
+        totals = (
+            self.cooc.sum(axis=0, keepdims=True)
+            + self.cooc.sum(axis=1, keepdims=True)
+        )
+        
+        self.dice_scores = np.divide(
+            2 * self.cooc.astype(np.float32),
+            totals,
+            out=np.zeros(self.cooc.shape, dtype=np.float32),
+            where=totals > 0,
+        )
+        
     def align(self, sentences):
         result = []
         for sentence in sentences:
