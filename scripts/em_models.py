@@ -127,31 +127,31 @@ class WordAligner(BaseAligner):
         return self._compute_elbo(parallel_corpus, posteriors)
 
 
-def _compute_elbo(self,
-                  parallel_corpus: List[TokenizedSentencePair],
-                  posteriors: List[np.ndarray]
-                 ) -> float:
-
-    elbo = 0.0
-
-    for pair, posterior in zip(parallel_corpus, posteriors):
-        translate = self.translation_probs[
-            np.ix_(pair.source_tokens, pair.target_tokens)
-        ]
-
-        positive = posterior > 0
-        q = posterior[positive]
-        theta = translate[positive]
-
-        elbo += np.sum(
-            q * (
-                np.log(theta)
-                - np.log(q)
-                - np.log(len(pair.source_tokens))
+    def _compute_elbo(self,
+                      parallel_corpus: List[TokenizedSentencePair],
+                      posteriors: List[np.ndarray]
+                     ) -> float:
+    
+        elbo = 0.0
+    
+        for pair, posterior in zip(parallel_corpus, posteriors):
+            translate = self.translation_probs[
+                np.ix_(pair.source_tokens, pair.target_tokens)
+            ]
+    
+            positive = posterior > 0
+            q = posterior[positive]
+            theta = translate[positive]
+    
+            elbo += np.sum(
+                q * (
+                    np.log(theta)
+                    - np.log(q)
+                    - np.log(len(pair.source_tokens))
+                )
             )
-        )
-
-    return float(elbo)
+    
+        return float(elbo)
 
 
     def fit(self, parallel_corpus):
