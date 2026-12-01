@@ -42,7 +42,7 @@ def compute_recall(reference: List[LabeledAlignment], predicted: List[List[Tuple
         predicted: list of alignments, i.e. lists of tuples (source_pos, target_pos)
     Returns:
         intersection: number of alignments that are both in predicted and sure sets, summed over all sentences
-        total_predicted: total number of sure alignments over all sentences
+        total_sure: total number of sure alignments over all sentences
     """
     A_S, S = 0, 0
 
